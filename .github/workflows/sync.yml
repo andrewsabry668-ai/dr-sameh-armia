@@ -1,0 +1,44 @@
+name: Sync Dr. Sameh's reels
+
+# Three quiet checks a day. Each one lists his Drive folder, and only does work
+# when a video it has not seen before shows up there.
+on:
+  schedule:
+    - cron: "17 4,12,20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sameh-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install --quiet gdown
+      - name: Sync folder and rebuild the page
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 sync.py
+      - name: Commit anything new
+        run: |
+          git config user.name "Andrew Sabry"
+          git config user.email "andrewsabry668@gmail.com"
+          if git diff --quiet -- reels.json index.html assets; then
+            echo "no change"
+            exit 0
+          fi
+          git add reels.json index.html assets
+          git commit -m "Sync: new reel from Dr. Sameh's Drive folder"
+          git push
