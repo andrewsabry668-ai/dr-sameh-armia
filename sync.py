@@ -65,11 +65,19 @@ def folder_files():
     return files
 
 
+def media_env():
+    """Do not expose the upload credential to media parsers or encoders."""
+    env = os.environ.copy()
+    env.pop("GITHUB_TOKEN", None)
+    return env
+
+
 def probe(path):
     cmd = ["ffprobe", "-v", "error", "-select_streams", "v:0",
            "-show_entries", "stream=width,height", "-show_entries", "format=duration",
            "-of", "default=nw=1:nk=1", path]
-    values = subprocess.run(cmd, capture_output=True, text=True, check=True).stdout.split()
+    values = subprocess.run(cmd, capture_output=True, text=True, check=True,
+                            env=media_env()).stdout.split()
     return float(values[-1])
 
 
@@ -79,12 +87,12 @@ def encode(src, dst):
            "-c:v", "libx264", "-profile:v", "high", "-level", "4.0", "-pix_fmt", "yuv420p",
            "-crf", "27", "-preset", "veryfast", "-c:a", "aac", "-b:a", "96k", "-ac", "2",
            "-movflags", "+faststart", dst]
-    subprocess.run(cmd, check=True)
+    subprocess.run(cmd, check=True, env=media_env())
 
 
 def poster(src, dst):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "1", "-i", src, "-frames:v", "1",
-                    "-vf", "scale=720:-2", "-q:v", "4", dst], check=True)
+                    "-vf", "scale=720:-2", "-q:v", "4", dst], check=True, env=media_env())
 
 
 def gh(path, token, method="GET", data=None, raw=None, ctype=None):

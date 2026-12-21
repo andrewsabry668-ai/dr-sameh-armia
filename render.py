@@ -147,10 +147,10 @@ def main():
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <title>Dr. Sameh Armia — Video work</title>
-<meta name="description" content="Video work for Dr. Sameh Armia. Four reels, filmed and edited by Andrew Sabry, with the original files ready to download.">
+<meta name="description" content="Video work for Dr. Sameh Armia. %(word)s reels, filmed and edited by Andrew Sabry, with the original files ready to download.">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Dr. Sameh Armia — Video work">
-<meta property="og:description" content="Four reels, filmed and edited by Andrew Sabry. Watch them here or download the original files.">
+<meta property="og:description" content="%(word)s reels, filmed and edited by Andrew Sabry. Watch them here or download the original files.">
 <meta name="theme-color" content="#12100c">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css?v=%(css_v)s">
@@ -162,8 +162,8 @@ def main():
 <p class="label">Video work</p>
 <h1>Dr. Sameh Armia</h1>
 <p class="ar">شغل دكتور سامح</p>
-<p class="lead">Four reels filmed and edited for Dr. Sameh Armia. Watch them right here, and download the original file whenever you want it: no Drive link, no waiting.</p>
-<p class="meta">4 reels &middot; 1080&times;1920 &middot; originals included</p>
+<p class="lead">%(word)s reels filmed and edited for Dr. Sameh Armia. Watch them right here, and download the original file whenever you want it: no Drive link, no waiting.</p>
+<p class="meta">%(count)d reels &middot; 1080&times;1920 &middot; originals included</p>
 </header>
 <section class="reels grid">%(reels)s</section>
 <footer>
@@ -173,7 +173,7 @@ Filmed and edited by Andrew Sabry. <a href="https://andrewsabry668-ai.github.io/
 %(script)s
 </body>
 </html>
-""" % dict(css_v=css_v, reels=reels, script=PLAY_SCRIPT)
+""" % dict(css_v=css_v, reels=reels, script=PLAY_SCRIPT, word=word, count=n)
 
     open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(html)
     open(os.path.join(OUT, "styles.css"), "w", encoding="utf-8").write(CSS)
